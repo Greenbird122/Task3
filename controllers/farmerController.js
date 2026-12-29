@@ -16,6 +16,7 @@ async function createFarmer(req, res) {
     );
     res.status(201).json({ farmerNo, farmerName, phone: phone || null });
   } catch (err) {
+    console.error('createFarmer failed:', err.code, err.message);
     res.status(500).json({ error: 'Database error' });
   }
 }
