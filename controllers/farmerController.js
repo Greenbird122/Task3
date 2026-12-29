@@ -1,6 +1,25 @@
 // controllers/farmerController.js
 const pool = require('../data-access/db');
 
+//POST /api/farmers -add a new farmer
+async function createFarmer(req, res) {
+  const { farmerNo, farmerName, phone } = req.body || {};
+
+  if (!farmerNo || !farmerName) {
+    return res.status(400).json({ error: 'farmerNo and farmerName are required' });
+  }
+
+  try {
+    await pool.query(
+      'INSERT INTO farmers (FarmerNo, FarmerName, Phone) VALUES (?, ?, ?)',
+      [farmerNo, farmerName, phone || null]
+    );
+    res.status(201).json({ farmerNo, farmerName, phone: phone || null });
+  } catch (err) {
+    res.status(500).json({ error: 'Database error' });
+  }
+}
+
 async function listFarmerDeliveries(req, res) {
   const { farmerid } = req.params;
 
@@ -36,4 +55,4 @@ async function listFarmerDeliveries(req, res) {
   }
 }
 
-module.exports = { listFarmerDeliveries };
+module.exports = { createFarmer, listFarmerDeliveries };
