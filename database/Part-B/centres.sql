@@ -1,0 +1,4 @@
+CREATE TABLE centres(
+    Centre VARCHAR(50) PRIMARY KEY,
+    Rate DECIMAL(8,2) NOT NULL
+);

@@ -1,0 +1,39 @@
+// controllers/farmerController.js
+const pool = require('../data-access/db');
+
+async function listFarmerDeliveries(req, res) {
+  const { farmerid } = req.params;
+
+  const page   = Math.max(1, parseInt(req.query.page, 10)  || 1);
+  const limit  = Math.min(50, Math.max(1, parseInt(req.query.limit, 10) || 5));
+  const offset = (page - 1) * limit;
+
+  try {
+    const [rows] = await pool.query(
+      `SELECT DeliveryID, Date, FarmerNo, Centre, Litres
+         FROM deliveries
+        WHERE FarmerNo = ?
+     ORDER BY Date DESC, DeliveryID DESC
+        LIMIT ? OFFSET ?`,
+      [farmerid, limit, offset]
+    );
+
+    const [[{ total }]] = await pool.query(
+      'SELECT COUNT(*) AS total FROM deliveries WHERE FarmerNo = ?',
+      [farmerid]
+    );
+
+    res.status(200).json({
+      data: rows,
+      page,
+      limit,
+      total,
+      totalPages: Math.ceil(total / limit) || 1,
+    });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Database error' });
+  }
+}
+
+module.exports = { listFarmerDeliveries };
